@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forces & Motion Game</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#dff3ff;
+    text-align:center;
+}
+
+#game{
+    max-width:500px;
+    margin:auto;
+    padding:15px;
+}
+
+h1{
+    margin-top:10px;
+}
+
+.card{
+    background:white;
+    border-radius:15px;
+    padding:15px;
+    margin-top:15px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.15);
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.answerBtn{
+    background:#f2f2f2;
+}
+
+.answerBtn:hover{
+    background:#d9f0ff;
+}
+
+.powerBtn{
+    background:#ffe28a;
+}
+
+#nextBtn{
+    background:#8ce99a;
+}
+
+.scoreboard{
+    display:flex;
+    justify-content:space-around;
+    font-size:18px;
+    margin-top:10px;
+}
+
+.timer{
+    font-size:20px;
+    color:red;
+    font-weight:bold;
+}
+
+.hidden{
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<h1>Forces & Motion Battle</h1>
+
+<div class="scoreboard">
+<div>You: <span id="playerScore">0</span></div>
+<div>Bot 1: <span id="bot1Score">0</span></div>
+<div>Bot 2: <span id="bot2Score">0</span></div>
+</div>
+
+<div class="timer">
+Time: <span id="time">15</span>
+</div>
+
+<div class="card">
+<h2 id="question">Loading...</h2>
+
+<div id="answers"></div>
+
+<button class="powerBtn" onclick="activatePower('double')">
+Double Points
+</button>
+
+<button class="powerBtn" onclick="activatePower('freeze')">
+Freeze Bots
+</button>
+
+<button class="powerBtn" onclick="activatePower('steal')">
+Steal Point
+</button>
+
+</div>
+
+<div class="card hidden" id="endScreen">
+<h2 id="winnerText"></h2>
+<button id="nextBtn" onclick="restartGame()">Play Again</button>
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+{
+q:"What is a force?",
+a:["A push or pull","A color","A sound","A number"],
+c:0
+},
+{
+q:"What force pulls things down?",
+a:["Gravity","Heat","Sound","Light"],
+c:0
+},
+{
+q:"What slows objects down?",
+a:["Friction","Energy","Light","Air"],
+c:0
+},
+{
+q:"Which is a push?",
+a:["Kicking a ball","Pulling a rope","Sleeping","Reading"],
+c:0
+},
+{
+q:"Motion means:",
+a:["Movement","Silence","Weight","Size"],
+c:0
+},
+{
+q:"What can make a toy car move?",
+a:["A push","A song","A book","A shadow"],
+c:0
+},
+{
+q:"Which object moves fastest?",
+a:["Race car","Turtle","Rock","Tree"],
+c:0
+},
+{
+q:"Which is a pull force?",
+a:["Opening drawer","Kicking ball","Jumping","Throwing"],
+c:0
+},
+{
+q:"What helps bikes stop?",
+a:["Brakes","Lights","Pedals","Seat"],
+c:0
+},
+{
+q:"Gravity pulls objects:",
+a:["Down","Up","Sideways","Nowhere"],
+c:0
+}
+];
+
+let currentQuestion = 0;
+let playerScore = 0;
+let bot1Score = 0;
+let bot2Score = 0;
+
+let timer = 15;
+let interval;
+
+let activePower = "";
+let freezeBots = false;
+
+function loadQuestion(){
+
+clearInterval(interval);
+
+timer = 15;
+document.getElementById("time").innerText = timer;
+
+interval = setInterval(()=>{
+    timer--;
+    document.getElementById("time").innerText = timer;
+
+    if(timer <= 0){
+        clearInterval(interval);
+        nextQuestion();
+    }
+},1000);
+
+const q = questions[currentQuestion];
+
+document.getElementById("question").innerText = q.q;
+
+const answersDiv = document.getElementById("answers");
+answersDiv.innerHTML = "";
+
+q.a.forEach((answer,index)=>{
+    const btn = document.createElement("button");
+    btn.innerText = answer;
+    btn.className = "answerBtn";
+
+    btn.onclick = () => checkAnswer(index);
+
+    answersDiv.appendChild(btn);
+});
+
+}
+
+function checkAnswer(choice){
+
+clearInterval(interval);
+
+const q = questions[currentQuestion];
+
+let points = 1;
+
+if(activePower === "double"){
+    points = 2;
+}
+
+if(choice === q.c){
+    playerScore += points;
+}
+
+if(!freezeBots){
+
+if(Math.random() < 0.7){
+    bot1Score++;
+}
+
+if(Math.random() < 0.6){
+    bot2Score++;
+}
+
+}
+
+if(activePower === "steal"){
+
+if(bot1Score > 0){
+    bot1Score--;
+    playerScore++;
+}
+else if(bot2Score > 0){
+    bot2Score--;
+    playerScore++;
+}
+
+}
+
+activePower = "";
+freezeBots = false;
+
+updateScores();
+
+setTimeout(()=>{
+    nextQuestion();
+},1000);
+
+}
+
+function nextQuestion(){
+
+currentQuestion++;
+
+if(currentQuestion >= questions.length){
+    endGame();
+    return;
+}
+
+loadQuestion();
+
+}
+
+function updateScores(){
+
+document.getElementById("playerScore").innerText = playerScore;
+document.getElementById("bot1Score").innerText = bot1Score;
+document.getElementById("bot2Score").innerText = bot2Score;
+
+}
+
+function activatePower(power){
+
+activePower = power;
+
+if(power === "freeze"){
+    freezeBots = true;
+}
+
+}
+
+function endGame(){
+
+document.getElementById("endScreen").classList.remove("hidden");
+
+let text = "";
+
+if(playerScore > bot1Score && playerScore > bot2Score){
+    text = "You Win!";
+}
+else if(playerScore === bot1Score || playerScore === bot2Score){
+    text = "Tie Game!";
+}
+else{
+    text = "Bots Win!";
+}
+
+document.getElementById("winnerText").innerText =
+text + " Final Score: " + playerScore;
+
+}
+
+function restartGame(){
+
+currentQuestion = 0;
+playerScore = 0;
+bot1Score = 0;
+bot2Score = 0;
+
+updateScores();
+
+document.getElementById("endScreen").classList.add("hidden");
+
+loadQuestion();
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
